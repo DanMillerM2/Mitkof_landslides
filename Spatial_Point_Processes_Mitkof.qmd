@@ -56,6 +56,27 @@ library(forcats)
 
 # This function converts a spatraster (terra) to a spatstat image object
 # see https://stackoverflow.com/questions/77912041/convert-raster-terra-to-im-object-spatstat
+as.im.SpatRaster1 <- function(X) {
+    X <- X[[1]]
+    rs <- terra::res(X)
+    e <- as.vector(terra::ext(X))
+    out <- list(
+        v = as.matrix(X, wide=TRUE)[nrow(X):1, ],
+        dim = dim(X)[1:2],
+        xrange = e[1:2],
+        yrange = e[3:4],
+        xstep = rs[1],
+        ystep = rs[2],
+        xcol = e[1] + (1:ncol(X)) * rs[1] + 0.5 * rs[1],
+        yrow = e[4] - (nrow(X):1) * rs[2] + 0.5 * rs[2],
+        type = "real",
+        units  = list(singular=units(X), plural=units(X), multiplier=1)
+    )
+    attr(out$units, "class") <- "unitname"
+    attr(out, "class") <- "im"
+    out
+}
+
 as.im.SpatRaster2 <- function(X) {
   X <- X[[1]]
   g <- as.list(X, geom=TRUE)
@@ -170,17 +191,17 @@ for (i in 1:nrow(rasterList)) {
   r[[3]] <- trimws(rasterList[i,3])
   I4rasters[[i]] <- r
 }
-
-
-FoS <- as.im.SpatRaster2(rstack[[2]])
+```
+```{r}
+FoS <- as.im.SpatRaster1(rstack[[3]])
 FoS <- rescale.im(FoS, 1000, "km")
-aspect <- as.im.SpatRaster2(rstack[[7]])
+aspect <- as.im.SpatRaster1(rstack[[9]])
 aspect <- rescale.im(aspect, 1000, "km")
-tan <- as.im.SpatRaster2(rstack[[4]])
+tan <- as.im.SpatRaster1(rstack[[6]])
 tan <- rescale.im(tan, 1000, "km")
-prof <- as.im.SpatRaster2(rstack[[5]])
+prof <- as.im.SpatRaster1(rstack[[7]])
 prof <- rescale.im(prof, 1000, "km")
-accum <- as.im.SpatRaster2(rstack[[8]])
+accum <- as.im.SpatRaster1(rstack[[10]])
 accum <- rescale.im(accum, 1000, "km")
 mask <- terra::rast(paste0(outMask, ".flt"))
 mask_im <- as.im.SpatRaster2(mask)

@@ -93,7 +93,7 @@ library(stringr)
 
 # First we need to run LS_poly to build the raster of initiation zones.
 
-DEM <- paste0(dataFolder, "elev_1.flt")
+DEM <- paste0(dataFolder, "elev_2m.flt")
 polyFile <- paste0(dataFolder, "landslides_noroads.shp")
 polyID <- "ID"
 
@@ -130,7 +130,7 @@ if (file.exists(profFile)) {
   outProf <- profFile
 }
 
-inFoS <- paste0(dataFolder, "FoS_pca6.flt")
+inFoS <- paste0(dataFolder, "FoS_pca72.flt")
 outNodes <- paste0(dataFolder, "centerNodes")
 outCSV <- paste0(dataFolder, "outpoly")
 outInit <- paste0(dataFolder, "init")
